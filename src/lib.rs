@@ -12,6 +12,7 @@ mod config;
 pub mod environments;
 mod error;
 pub mod files;
+pub mod oauth;
 pub mod sandbox;
 mod secret;
 pub mod snapshots;
