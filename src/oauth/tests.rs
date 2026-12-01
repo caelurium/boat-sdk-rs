@@ -39,6 +39,71 @@ fn token_reply() -> ResponseTemplate {
 }
 
 #[tokio::test]
+async fn rotates_tokens_and_revokes_with_the_replacement() {
+    let (server, oauth) = setup(Some(SecretString::new("example-client-secret"))).await;
+    Mock::given(method("POST"))
+        .and(path("/discovered/token"))
+        .respond_with(token_reply())
+        .expect(1)
+        .mount(&server)
+        .await;
+    let replacement = oauth
+        .refresh(&SecretString::new("previous-token"))
+        .await
+        .unwrap();
+    assert_eq!(replacement.refresh_token.expose_secret(), "example-refresh");
+    assert_eq!(replacement.access_token.expose_secret(), "example-access");
+    Mock::given(method("POST"))
+        .and(path("/discovered/revoke"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+    oauth.revoke(&replacement.refresh_token).await.unwrap();
+    let requests = server.received_requests().await.unwrap();
+    let refresh = form(&requests[1]);
+    assert_eq!(refresh["refresh_token"], "previous-token");
+    assert_eq!(refresh["grant_type"], "refresh_token");
+    assert_eq!(refresh["client_secret"], "example-client-secret");
+    assert_eq!(form(&requests[2])["token"], "example-refresh");
+    assert!(requests.iter().all(|r| r.url.query().is_none()
+        && !r.headers.contains_key("authorization")
+        && !r.headers.contains_key("x-boat-org")));
+}
+
+#[tokio::test]
+async fn refresh_failure_is_redacted_and_not_replayed() {
+    for status in [400, 502] {
+        let (server, oauth) = setup(None).await;
+        let reply = if status == 400 {
+            ResponseTemplate::new(400).set_body_json(
+                json!({"error":"invalid_grant","error_description":"private diagnostic"}),
+            )
+        } else {
+            ResponseTemplate::new(502).set_body_string("private diagnostic")
+        };
+        Mock::given(method("POST"))
+            .and(path("/discovered/token"))
+            .respond_with(reply)
+            .expect(1)
+            .mount(&server)
+            .await;
+        let err = oauth
+            .refresh(&SecretString::new("old-token"))
+            .await
+            .unwrap_err();
+        assert!(!format!("{err:?} {err}").contains("private diagnostic"));
+        assert!(
+            matches!(err,OAuthError::Server{status:s,code} if s.as_u16()==status && code==(status==400).then_some("invalid_grant"))
+        );
+        assert!(
+            !form(server.received_requests().await.unwrap().last().unwrap())
+                .contains_key("client_secret")
+        );
+    }
+}
+
+#[tokio::test]
 async fn discovers_endpoints_and_redeems_bound_code_for_granted_scopes() {
     for confidential in [false, true] {
         let (server, oauth) =

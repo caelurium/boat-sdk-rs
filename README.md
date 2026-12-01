@@ -37,6 +37,16 @@ this client, or `Config::with_base_url` to point it at another trusted API root.
 
 ## Runnable examples
 
+For delegated access, register a [Boat OAuth app](https://docs.boat.dev/oauth-apps)
+and use `oauth::BoatOAuth` to begin sign-in. Keep the pending authorization with
+the initiating user, exchange the callback once, and call `Client::from_access_token`
+with the returned access token. Check the **granted** scopes before enabling features.
+For a public app, `cargo run --example oauth_sign_in` demonstrates this with
+`BOAT_CLIENT_ID` and the registered redirect `http://localhost/callback`.
+
+For persistent connections, serialize `refresh` per user grant and atomically
+replace the stored access and refresh tokens together. Use `revoke` to disconnect.
+
 From a checkout, with `BOAT_API_KEY` set:
 
 | Command | What it does |

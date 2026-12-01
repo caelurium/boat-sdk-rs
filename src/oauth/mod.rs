@@ -3,6 +3,7 @@
 //! on a server. The application owns browser navigation and callback handling.
 
 mod authorization;
+mod lifecycle;
 mod protocol;
 #[cfg(test)]
 mod tests;
@@ -26,6 +27,7 @@ pub struct BoatOAuth {
     issuer: String,
     authorize: Url,
     token: Url,
+    revoke: Url,
     client_id: String,
     secret: Option<SecretString>,
     redirect: Url,
@@ -58,6 +60,7 @@ impl BoatOAuth {
             issuer: String,
             authorization_endpoint: String,
             token_endpoint: String,
+            revocation_endpoint: String,
         }
         let redirect = Url::parse(redirect_uri).map_err(|_| OAuthError::Configuration)?;
         if client_id.is_empty()
@@ -99,6 +102,7 @@ impl BoatOAuth {
             issuer: issuer.into(),
             authorize: endpoint(&meta.authorization_endpoint)?,
             token: endpoint(&meta.token_endpoint)?,
+            revoke: endpoint(&meta.revocation_endpoint)?,
             client_id: client_id.into(),
             secret,
             redirect,
