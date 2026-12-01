@@ -13,11 +13,21 @@ pub struct Config {
 impl Config {
     /// Configure the hosted Boat API with a bearer key.
     pub fn new(api_key: &str) -> Result<Self, Error> {
-        if api_key.is_empty() || !api_key.bytes().all(|c| c.is_ascii_graphic()) {
+        Self::bearer(api_key)
+    }
+
+    /// Configure the hosted API with a delegated Boat OAuth access token.
+    /// Use an organization selected during consent when setting `X-Boat-Org`.
+    pub fn from_access_token(access_token: &str) -> Result<Self, Error> {
+        Self::bearer(access_token)
+    }
+
+    fn bearer(value: &str) -> Result<Self, Error> {
+        if value.is_empty() || !value.bytes().all(|c| c.is_ascii_graphic()) {
             return Err(Error::Configuration);
         }
-        let mut auth = HeaderValue::from_str(&format!("Bearer {api_key}"))
-            .map_err(|_| Error::Configuration)?;
+        let mut auth =
+            HeaderValue::from_str(&format!("Bearer {value}")).map_err(|_| Error::Configuration)?;
         auth.set_sensitive(true);
         let mut headers = HeaderMap::new();
         headers.insert(AUTHORIZATION, auth);

@@ -5,6 +5,46 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const KEY: &str = "synthetic-test-key";
 
+#[tokio::test]
+async fn delegated_token_authenticates_with_selected_org_and_stays_redacted() {
+    let server = MockServer::start().await;
+    let token = "synthetic-access-token";
+    let cfg = Config::from_access_token(token)
+        .unwrap()
+        .with_base_url(&server.uri())
+        .unwrap()
+        .with_organization("example-org")
+        .unwrap();
+    assert!(!format!("{cfg:?}").contains(token));
+    assert!(!format!("{:?}", Client::from_access_token(token).unwrap()).contains(token));
+    assert!(matches!(
+        Client::from_access_token("bad\nvalue"),
+        Err(Error::Configuration)
+    ));
+    Mock::given(method("GET"))
+        .and(path("/me"))
+        .and(header("authorization", "Bearer synthetic-access-token"))
+        .and(header("x-boat-org", "example-org"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({"ok":true,"type":"user.info","user":{"id":"example-user"}})),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    assert_eq!(
+        Client::from_config(cfg)
+            .unwrap()
+            .me()
+            .await
+            .unwrap()
+            .user
+            .id
+            .as_deref(),
+        Some("example-user")
+    );
+}
+
 fn client(server: &MockServer) -> Client {
     let config = Config::new(KEY)
         .unwrap()
