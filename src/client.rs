@@ -152,7 +152,7 @@ struct Detail {
     code: Option<String>,
 }
 
-async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>, Error> {
+pub(crate) async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>, Error> {
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| Error::Transport)? {
         if chunk.len() > limit - bytes.len() {
