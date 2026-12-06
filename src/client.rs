@@ -25,6 +25,12 @@ impl Client {
         Self::from_config(Config::new(api_key)?)
     }
 
+    /// Call the hosted API with an existing Boat OAuth access token.
+    /// Permissions follow the grant. Construct a new client after refreshing.
+    pub fn from_access_token(access_token: &str) -> Result<Self, Error> {
+        Self::from_config(Config::from_access_token(access_token)?)
+    }
+
     /// Build a client for the configured root and organization.
     pub fn from_config(config: Config) -> Result<Self, Error> {
         let http = transport()
@@ -146,7 +152,7 @@ struct Detail {
     code: Option<String>,
 }
 
-async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>, Error> {
+pub(crate) async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>, Error> {
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| Error::Transport)? {
         if chunk.len() > limit - bytes.len() {
