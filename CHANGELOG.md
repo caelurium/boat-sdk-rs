@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.0](https://github.com/caelurium/boat-sdk-rs/compare/v0.6.0...v0.7.0) (2026-12-06)
+
+
+### Features
+
+* **auth:** accept delegated Boat access tokens ([01e147e](https://github.com/caelurium/boat-sdk-rs/commit/01e147e8127ec778bea28285e462b5434f76d270))
+* **oauth:** refresh and revoke delegated grants explicitly ([c04be53](https://github.com/caelurium/boat-sdk-rs/commit/c04be53ef70aae13aa4b90dc24dfa91f580c8db7))
+* **oauth:** refresh and revoke delegated grants explicitly ([6282179](https://github.com/caelurium/boat-sdk-rs/commit/6282179f5300d69e9f0a2a379cb9fa2b9637a985))
+* **oauth:** support sign in with Boat using S256 PKCE ([40978a8](https://github.com/caelurium/boat-sdk-rs/commit/40978a80999abaa1bf03d9478c060793f2012417))
+
 ## [0.6.0](https://github.com/caelurium/boat-sdk-rs/compare/v0.5.0...v0.6.0) (2026-11-19)
 
 
