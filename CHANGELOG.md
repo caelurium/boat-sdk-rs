@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.8.0](https://github.com/caelurium/boat-sdk-rs/compare/v0.7.0...v0.8.0) (2026-12-16)
+
+
+### Features
+
+* **agents:** send prompts and read conversations through the owner relay ([94a1999](https://github.com/caelurium/boat-sdk-rs/commit/94a19990c169a78e9d2594249c7bb263c8919136))
+* **agents:** send prompts and read conversations through the owner relay ([9945a9d](https://github.com/caelurium/boat-sdk-rs/commit/9945a9d6476196f15866343354b34c220f710b29))
+* **keys:** activate customer identities and reseal account environments ([db3af15](https://github.com/caelurium/boat-sdk-rs/commit/db3af15f53bd2ec66ca2405a602495ed7ef8d3b5))
+* **keys:** activate customer identities and reseal account environments ([111f603](https://github.com/caelurium/boat-sdk-rs/commit/111f60392e0bd86e4843bd9c6cd004d83099ec19))
+* **keys:** decrypt API responses and answer bounded key challenges ([c43b923](https://github.com/caelurium/boat-sdk-rs/commit/c43b923ffc094d9306b931909e6fe1863baeecf6))
+* **keys:** decrypt API responses and answer bounded key challenges ([946c43a](https://github.com/caelurium/boat-sdk-rs/commit/946c43af155ea0b3b5691fb5e86ee33cb0d6224e))
+* **keys:** deliver restore keys through the attested sandbox relay ([79710a5](https://github.com/caelurium/boat-sdk-rs/commit/79710a55f33703a6e27699b9a71693f7ff8e87e8))
+* **keys:** deliver restore keys through the attested sandbox relay ([df75de9](https://github.com/caelurium/boat-sdk-rs/commit/df75de9493050fe44ddadd93c9105a037708b103))
+* **keys:** derive and verify Boat owner bindings ([5faa74f](https://github.com/caelurium/boat-sdk-rs/commit/5faa74fda9aa15ef674e38801b3d4660c3c0fe5c))
+* **keys:** derive and verify Boat owner bindings ([6140af9](https://github.com/caelurium/boat-sdk-rs/commit/6140af9768b2dc2b9198fe0f6b138f5456538b2c))
+* **keys:** open age-wrapped Boat values locally ([a673814](https://github.com/caelurium/boat-sdk-rs/commit/a67381406ad3873de7c9d867c0e1c6cf2a8416ae))
+* **keys:** open age-wrapped Boat values locally ([21fd7f8](https://github.com/caelurium/boat-sdk-rs/commit/21fd7f896423b4b2c43632fc87b1f51814dc7ba3))
+* **keys:** push provider credentials and environments over the owner relay ([f63b0f7](https://github.com/caelurium/boat-sdk-rs/commit/f63b0f7844bf5adb8ad08901117b24ec0810e7ce))
+* **keys:** push provider credentials and environments over the owner relay ([57516b7](https://github.com/caelurium/boat-sdk-rs/commit/57516b7a58d160e8d15f339be237d03977346dde))
+* **keys:** recover data held by retired identities ([9d3b9e5](https://github.com/caelurium/boat-sdk-rs/commit/9d3b9e5982f785934e8ff69814ae6628a3993d4c))
+* **keys:** recover data held by retired identities ([a59a89e](https://github.com/caelurium/boat-sdk-rs/commit/a59a89eba9a16685a1c7d1d1b654f03e3489e531))
+* **keys:** resume rotation and return data to Boat-managed encryption ([a63bcb0](https://github.com/caelurium/boat-sdk-rs/commit/a63bcb0e512155b0b0039031da4cd4f78118fdd2))
+* **keys:** resume rotation and return data to Boat-managed encryption ([a698d8f](https://github.com/caelurium/boat-sdk-rs/commit/a698d8fe17263fa85457054a5b534badc90328e7))
+* **keys:** seal sandbox provisioning and environment updates ([ee9d9d0](https://github.com/caelurium/boat-sdk-rs/commit/ee9d9d00930190775a1e66c6b9597750535df44d))
+* **keys:** seal sandbox provisioning and environment updates ([4975cb8](https://github.com/caelurium/boat-sdk-rs/commit/4975cb8ff557149dc9f12ad3fb55a00e8c27daa0))
+* **keys:** support pinned clients and environment target discovery ([6b10883](https://github.com/caelurium/boat-sdk-rs/commit/6b1088310c3f1fdc90ef5e192d2f73af507f8f95))
+* **keys:** support pinned clients and environment target discovery ([911b1a3](https://github.com/caelurium/boat-sdk-rs/commit/911b1a31c98013f164da3a60136e9f4a0f3c6cbc))
+* **keys:** verify account pins and forget a lost key ([c5fa4a0](https://github.com/caelurium/boat-sdk-rs/commit/c5fa4a0314108dcbf8bb43e9ff5ad20975fc597f))
+* **keys:** verify account pins and forget a lost key ([0dc491f](https://github.com/caelurium/boat-sdk-rs/commit/0dc491f7bd9e7abcef71a289e458aaddf5f5dda7))
+* **snapshots:** open authenticated customer snapshot frames locally ([1205ef0](https://github.com/caelurium/boat-sdk-rs/commit/1205ef01dd156e26e64aa52d487926312eaa0776))
+* **snapshots:** open authenticated customer snapshot frames locally ([dee8ef0](https://github.com/caelurium/boat-sdk-rs/commit/dee8ef0e9b73e30951048bbfc55b54bac1617b15))
+
+
+### Bug Fixes
+
+* **keys:** decode sealed environment file lists and preserve log bytes ([969bd3b](https://github.com/caelurium/boat-sdk-rs/commit/969bd3b43676ede12b385cf335a69297847b27d6))
+* **keys:** decode sealed environment file lists and preserve log bytes ([f4f2335](https://github.com/caelurium/boat-sdk-rs/commit/f4f2335d0a6c630c3f21e683539744c6eb392b03))
+
 ## [0.7.0](https://github.com/caelurium/boat-sdk-rs/compare/v0.6.0...v0.7.0) (2026-12-06)
 
 
