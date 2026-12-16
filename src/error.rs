@@ -9,6 +9,8 @@ pub enum Error {
     Configuration,
     /// The registered customer key is missing or differs from the local identity.
     KeyMismatch,
+    /// The sandbox has not yet attested an identity owned by the customer.
+    KeyNotReady,
     /// Invalid endpoint or unserializable request.
     Request,
     /// The connection or response body could not be read.
@@ -33,6 +35,7 @@ impl fmt::Display for Error {
         f.write_str(match self {
             Self::Configuration => "invalid Boat client configuration",
             Self::KeyMismatch => "Boat customer key does not match the local identity",
+            Self::KeyNotReady => "sandbox is waiting for its customer-owned identity",
             Self::Request => "invalid Boat API request",
             Self::Transport => "Boat API transport failed",
             Self::Api { status, .. } => return write!(f, "Boat API returned HTTP {status}"),

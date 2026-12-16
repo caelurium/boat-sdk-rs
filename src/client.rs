@@ -63,6 +63,22 @@ impl Client {
         Ok(self.http.request(method, self.endpoint(path)?))
     }
 
+    pub(crate) fn origin_request(
+        &self,
+        method: reqwest::Method,
+        path: &[&str],
+    ) -> Result<RequestBuilder, Error> {
+        if path.iter().any(|s| matches!(*s, "" | "." | "..")) {
+            return Err(Error::Request);
+        }
+        let mut url = self.base.clone();
+        url.path_segments_mut()
+            .map_err(|_| Error::Request)?
+            .clear()
+            .extend(path);
+        Ok(self.http.request(method, url))
+    }
+
     /// GET a JSON endpoint with path segments relative to the API root and
     /// URL-encoded query parameters. Pass `&()` for an empty query.
     /// Buffered JSON responses are limited to 16 MiB.

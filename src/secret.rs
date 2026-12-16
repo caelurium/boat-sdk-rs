@@ -1,4 +1,11 @@
 use std::fmt;
+use zeroize::Zeroize;
+
+impl Drop for SecretString {
+    fn drop(&mut self) {
+        self.0.zeroize();
+    }
+}
 
 /// A sensitive Boat wire value, such as a newly issued key or an environment
 /// secret. Debug formatting is redacted. Serialization intentionally emits
