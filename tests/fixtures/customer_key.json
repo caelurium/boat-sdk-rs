@@ -1,0 +1,16 @@
+{
+  "identity": "AGE-SECRET-KEY-18PMTJLDC9TMWHDT308WT6E5R4LD6FF830CZL3WS6EG2844WE5QWSR0XMQ4",
+  "recipient": "age1vgkektfv2z9zvqluq5cmjd4vt6xnhj3659j84r4xr05wg3efxpzsaakgyh",
+  "response": {
+    "customerKeyWraps": [
+      {
+        "id": "kw_AAAAAAAAAAAAAAAAAAAAAA",
+        "wrapped": "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMZnVYK3lGVVdwcTdLVUt4Y3BRRUZiUnF1bnA2d041MXBQYnh2Zmp6VldnCnNlTVhBQXgvcGJkcHpQT0tJM3JNWWtsUTlYczU2UnN6UVBhcDVMK1M1KzQKLT4gTVh0fmtObC1ncmVhc2UgUkctfiBBazBodTJFClJ0Um9ycW9nTXlJNFNZMVhNWHZwQnJDZU42MWhlOHVMTy9DZDVXekJ1dwotLS0gcUxzbm5BWTlURGtwOFhaU1F4S3ZtZHcvVzZNalRaS2pUUEtMakpGZ21BcwqpRu4ib3+flx7OLtHi+NbuT2GvqR6IK1O1+BDCgqYkL0kCYnoxGSm2zhOoMeoFb2DdOr1TEvPyveX94B6mhiE2",
+        "localOnly": true
+      }
+    ],
+    "value": {
+      "$sealedJson": "bk1.kw_AAAAAAAAAAAAAAAAAAAAAA.AAECAwQFBgcICQoLPCCzY6SIsnfoY63_w5wdEErtu2_XEwEP6VyPFIgKZKQ"
+    }
+  }
+}
