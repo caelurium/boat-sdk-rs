@@ -13,6 +13,12 @@ pub enum Error {
     KeyNotReady,
     /// This operation cannot send its protected inputs on the ordinary API route.
     RequiresSealedRoute,
+    /// Provisioning was accepted. Retry `send_customer_keys` for these
+    /// sandboxes; do not replay the provisioning operation.
+    DeliveryPending {
+        /// Sandbox IDs whose key delivery has not been confirmed.
+        sandbox_ids: Vec<String>,
+    },
     /// Invalid endpoint or unserializable request.
     Request,
     /// The connection or response body could not be read.
@@ -39,6 +45,9 @@ impl fmt::Display for Error {
             Self::KeyMismatch => "Boat customer key does not match the local identity",
             Self::KeyNotReady => "sandbox is waiting for its customer-owned identity",
             Self::RequiresSealedRoute => "operation requires a sealed customer-key route",
+            Self::DeliveryPending { .. } => {
+                "sandbox provisioning accepted; sealed key delivery pending"
+            }
             Self::Request => "invalid Boat API request",
             Self::Transport => "Boat API transport failed",
             Self::Api { status, .. } => return write!(f, "Boat API returned HTTP {status}"),
