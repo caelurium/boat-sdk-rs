@@ -62,6 +62,46 @@ fn fixture() -> Value {
     serde_json::from_str(include_str!("fixtures/customer_key.json")).unwrap()
 }
 
+#[tokio::test]
+async fn push_refuses_unverified_sandbox_before_any_secret_leaves_client() {
+    use boat_sdk::customer_keys::{CustomerAiCredentials, CustomerEnvironment};
+    use boat_sdk::SecretString;
+    let server = MockServer::start().await;
+    let client = Client::from_config(
+        Config::new("synthetic")
+            .unwrap()
+            .with_base_url(&server.uri())
+            .unwrap(),
+    )
+    .unwrap();
+    Mock::given(method("GET"))
+        .and(path("/api/boat/sandboxes/example/owner-identity"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({})))
+        .expect(2)
+        .mount(&server)
+        .await;
+    let identity = CustomerIdentity::generate();
+    let mut env = CustomerEnvironment::default();
+    env.variables
+        .insert("EXAMPLE".into(), SecretString::new("synthetic-private"));
+    let ai = CustomerAiCredentials {
+        codex_auth_json: Some(SecretString::new("synthetic-private")),
+        ..Default::default()
+    };
+    assert!(client
+        .push_customer_ai("example", &identity, &ai)
+        .await
+        .is_err());
+    assert!(client
+        .push_customer_environment("example", &identity, &env)
+        .await
+        .is_err());
+    let requests = server.received_requests().await.unwrap();
+    assert!(requests
+        .iter()
+        .all(|r| r.method == "GET" && r.body.is_empty()));
+}
+
 #[test]
 fn verifies_official_python_owner_proof() {
     let identity: CustomerIdentity = fixture()["identity"].as_str().unwrap().parse().unwrap();

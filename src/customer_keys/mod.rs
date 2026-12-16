@@ -8,6 +8,9 @@ mod values;
 pub use account::KeyPin;
 pub use owner::OwnerBinding;
 pub use recovery::RecoveryTarget;
+pub use relay::CustomerAiCredentials;
+pub use relay::CustomerEnvironment;
+pub use relay::CustomerSecretFile;
 
 use age::secrecy::ExposeSecret;
 use std::{fmt, str::FromStr};
