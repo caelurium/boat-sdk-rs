@@ -201,6 +201,7 @@ pub struct SandboxEnvironment {
     /// The latest version's .env-style content.
     pub env_contents: crate::SecretString,
     /// Boat `secretFiles` field.
+    #[serde(deserialize_with = "secret_files")]
     pub secret_files: Vec<SecretFile>,
     /// Repositories attached to the latest version, with base branch and setup script.
     pub selected_repositories: Option<Vec<SelectedRepository>>,
@@ -255,6 +256,24 @@ pub struct SecretFile {
     pub contents: crate::SecretString,
 }
 
+// A bk1 envelope opens to the JSON text of the list; unsealed responses
+// carry the same list directly.
+fn secret_files<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<SecretFile>, D::Error> {
+    #[derive(serde::Deserialize)]
+    #[serde(untagged)]
+    enum Files {
+        List(Vec<SecretFile>),
+        Text(crate::SecretString),
+    }
+    match <Files as serde::Deserialize>::deserialize(deserializer)? {
+        Files::List(files) => Ok(files),
+        Files::Text(text) => serde_json::from_str(text.expose_secret())
+            .map_err(|_| serde::de::Error::custom("invalid secret file list")),
+    }
+}
+
 /// Secrets Response.
 #[derive(Clone, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -273,6 +292,7 @@ pub struct SecretsResponse {
     /// Boat `envContents` field.
     pub env_contents: crate::SecretString,
     /// Boat `secretFiles` field.
+    #[serde(deserialize_with = "secret_files")]
     pub secret_files: Vec<SecretFile>,
     /// Present on update; counts how many active sandboxes received the new environment.
     pub pushed: Option<std::collections::BTreeMap<String, serde_json::Value>>,

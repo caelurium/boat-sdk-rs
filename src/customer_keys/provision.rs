@@ -184,11 +184,14 @@ impl Client {
             return self.send_api(self.request(method, path)?.json(body)).await;
         };
         let api = self.key_status_client();
-        let query: Vec<_> = path
+        let mut query: Vec<_> = path
             .get(1)
             .map(|id| ("environment", *id))
             .into_iter()
             .collect();
+        if let Some(org) = self.headers.get("x-boat-org") {
+            query.push(("org", org.to_str().map_err(|_| Error::Configuration)?));
+        }
         if !api.verify_recipient(identity, &query).await? {
             return Err(Error::KeyMismatch);
         }

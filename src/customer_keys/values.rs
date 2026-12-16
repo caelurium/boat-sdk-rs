@@ -58,11 +58,10 @@ fn fill_logs(out: &mut Value) -> Result<(), KeyError> {
         .transpose()?
         .unwrap_or(0);
     let start = offset.saturating_sub(first).min(bytes.len() as u64) as usize;
-    let text = String::from_utf8_lossy(&bytes[start..]);
     out["data"] = Value::String(if out["encoding"] == "base64" {
-        base64::engine::general_purpose::STANDARD.encode(text.as_bytes())
+        base64::engine::general_purpose::STANDARD.encode(&bytes[start..])
     } else {
-        text.into_owned()
+        String::from_utf8_lossy(&bytes[start..]).into_owned()
     });
     Ok(())
 }
