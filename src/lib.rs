@@ -9,6 +9,7 @@ pub mod api_keys;
 mod client;
 pub mod commands;
 mod config;
+pub mod customer_keys;
 pub mod environments;
 mod error;
 pub mod files;
