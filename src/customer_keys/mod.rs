@@ -48,7 +48,7 @@ impl CustomerIdentity {
         store(self.export_secret().expose_secret())
     }
 
-    fn unwrap(&self, wrapped: &str) -> Result<Zeroizing<[u8; 32]>, KeyError> {
+    pub(crate) fn unwrap(&self, wrapped: &str) -> Result<Zeroizing<[u8; 32]>, KeyError> {
         use base64::{engine::general_purpose::STANDARD, Engine};
         use std::io::Read;
         if wrapped.len() > 65536 {

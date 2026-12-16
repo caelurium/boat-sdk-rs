@@ -323,6 +323,12 @@ pub struct SnapshotInventory {
 #[derive(Clone, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SnapshotDownloadResponse {
+    /// Per-layer age-encrypted data keys for customer-owned snapshots.
+    #[serde(default)]
+    pub snapshot_dek_wraps: std::collections::BTreeMap<String, SnapshotKeyWrap>,
+    /// Legacy per-layer data keys returned for Boat-managed snapshots.
+    #[serde(default)]
+    pub(crate) snapshot_deks: std::collections::BTreeMap<String, crate::SecretString>,
     /// Boat `ok` field.
     pub ok: bool,
     /// Boat `type` field.
@@ -345,6 +351,13 @@ pub struct SnapshotDownloadResponse {
     /// Every chunk across the chain (all generations up to and including this snapshot), ordered by
     /// `(generation, chunkIndex)`.
     pub chunks: Vec<SnapshotChunk>,
+}
+
+/// Encrypted snapshot layer key in a download bundle.
+#[derive(Clone, serde::Deserialize)]
+pub struct SnapshotKeyWrap {
+    /// Standard base64 of the age-encrypted data key.
+    pub wrapped: String,
 }
 
 /// Deletion Operation List Response.

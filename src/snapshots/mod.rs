@@ -1,6 +1,7 @@
 //! Browse stored snapshots or save named snapshots for later sandbox creation.
 
 mod binary;
+mod chunks;
 pub mod models;
 mod saved;
 
