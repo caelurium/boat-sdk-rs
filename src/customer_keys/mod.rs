@@ -2,6 +2,7 @@
 mod account;
 mod owner;
 mod recovery;
+mod relay;
 mod values;
 
 pub use account::KeyPin;

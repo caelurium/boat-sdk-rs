@@ -1,0 +1,30 @@
+{
+  "root": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqI4910CfGV/VLbLTy6XXLKZwm/HZQSG/N0iAG0D29c root",
+  "body": {
+    "vm": "test-vm",
+    "nodeId": "test-node",
+    "fleet": {
+      "text": "{\"nodes\":[{\"identityKey\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIE5dw6ofRdfVqNUZsNMfszLjYqRtO43ol32D1uPybOU node\",\"nodeId\":\"test-node\"}],\"schema\":\"boat-fleet/1\"}",
+      "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgiojj3XQJ8ZX9UtstPLpdcspnCb\n8dlBIb83SIAbQPb1wAAAAKYm9hdC1mbGVldAAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAECFKRi3nFcOzdvir3v26amrl30NDRc+d+EvV8aqGkOpnQ8le9PRdSTWx6\nBCk8ZzN+BVFEbT0ZcKGmahZebpgZQJ\n-----END SSH SIGNATURE-----\n"
+    },
+    "statement": "{\"identity\":{\"encPub\":\"rAGyIJ6GNU-4UyN7XeD0-rE8f8v0M6YcAZNpYX_s8Qs\",\"signPub\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO1JKMYo0cLG6ukDOJBZlWEpWSc6XGP5NjbBRhSshzfR vm\"},\"identityRefresh\":{\"afterRevoke\":true,\"owner\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILE3pukRI/C8UviibuRvG0M01iBjs7XltF90gDveQZz0 boat-customer-owner\"},\"nodeId\":\"test-node\",\"owner\":{\"encPub\":\"Yi2bLSxQiiYD_AUxuTasXo07yjqhZHqOphvo5EcpMEU\",\"kind\":\"boat-default\",\"signPub\":\"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIE5dw6ofRdfVqNUZsNMfszLjYqRtO43ol32D1uPybOU node\"},\"schema\":\"boat-vm-statement/2\",\"vmName\":\"test-vm\"}",
+    "statementSignature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAggTl3Dqh9F19Wo1Rmw0x+zMuNip\nG07jeiXfYPW4/Js5QAAAARYm9hdC12bS1zdGF0ZW1lbnQAAAAAAAAABnNoYTUxMgAAAFMA\nAAALc3NoLWVkMjU1MTkAAABAVOfnaYZFmrTrIX/sbq0ZybwJnJ4GDlfkjJkxxHQ6p5yKng\nngpye3A2cp4BO1Ei7BC83jujDwPlEeguU+dLqcCw==\n-----END SSH SIGNATURE-----\n",
+    "ownerChain": [
+      {
+        "rotation": {
+          "v": 1,
+          "vm": "test-vm",
+          "from": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIE5dw6ofRdfVqNUZsNMfszLjYqRtO43ol32D1uPybOU node",
+          "to": {
+            "kind": "customer",
+            "signPub": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILE3pukRI/C8UviibuRvG0M01iBjs7XltF90gDveQZz0 boat-customer-owner",
+            "encPub": "Yi2bLSxQiiYD_AUxuTasXo07yjqhZHqOphvo5EcpMEU"
+          },
+          "issuedAt": 1
+        },
+        "sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAggTl3Dqh9F19Wo1Rmw0x+zMuNip\nG07jeiXfYPW4/Js5QAAAARYm9hdC1vd25lci1yb3RhdGUAAAAAAAAABnNoYTUxMgAAAFMA\nAAALc3NoLWVkMjU1MTkAAABAaT+QMbhgwBXKlAvQITGbhJ888Mdf+dSV7ZNYT3vCnzZLRT\nxxLoTwFczqhDL1J4xCHOsefSSzJKfzVFm3/KX5AA==\n-----END SSH SIGNATURE-----\n"
+      }
+    ]
+  },
+  "sealed": "s1.xQM8cO_EMCavEh3BBM0PQO5Q-ZF6JGy9fg2KupvBymA.zBkaeZ4LtUik03xH.aoZN__Hi8vdQiiQCyjn_yiNbQ6P2Zio"
+}

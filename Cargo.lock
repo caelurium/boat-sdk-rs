@@ -199,6 +199,7 @@ dependencies = [
  "bech32",
  "bytes",
  "hkdf",
+ "rand_core 0.6.4",
  "reqwest",
  "ring",
  "serde",
@@ -207,6 +208,7 @@ dependencies = [
  "ssh-key",
  "tokio",
  "wiremock",
+ "x25519-dalek",
  "zeroize",
 ]
 
