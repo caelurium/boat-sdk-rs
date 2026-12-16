@@ -52,7 +52,7 @@ impl Client {
         body: &CreateSandboxEnvironmentRequest,
     ) -> Result<SandboxEnvironmentListResponse, Error> {
         self.send_api(
-            self.request(Method::POST, &["environments"])?
+            self.wire_request(Method::POST, &["environments"])?
                 .query(&[("org", org)])
                 .json(body),
         )
