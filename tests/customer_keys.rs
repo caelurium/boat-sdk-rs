@@ -1,5 +1,60 @@
 use boat_sdk::customer_keys::CustomerIdentity;
+use boat_sdk::{Client, Config, Error};
 use serde_json::{json, Value};
+use wiremock::{
+    matchers::{body_json, header, method, path},
+    Mock, MockServer, ResponseTemplate,
+};
+
+#[tokio::test]
+async fn pin_checks_the_full_recipient_in_the_selected_account() {
+    let server = MockServer::start().await;
+    let client = Client::from_config(
+        Config::new("synthetic")
+            .unwrap()
+            .with_base_url(&server.uri())
+            .unwrap()
+            .with_organization("example-org")
+            .unwrap(),
+    )
+    .unwrap();
+    let identity = CustomerIdentity::generate();
+    Mock::given(method("GET")).and(path("/account/key")).and(header("x-boat-org","example-org")).respond_with(ResponseTemplate::new(200).set_body_json(json!({"enabled":true,"key":{"publicKey":identity.recipient(),"fingerprint":"example"}}))).expect(2).mount(&server).await;
+    assert_eq!(
+        client.pin_customer_key(&identity).await.unwrap().recipient,
+        identity.recipient()
+    );
+    assert!(matches!(
+        client.pin_customer_key(&CustomerIdentity::generate()).await,
+        Err(Error::KeyMismatch)
+    ));
+}
+
+#[tokio::test]
+async fn forget_preserves_the_session_requirement_and_never_retries() {
+    let server = MockServer::start().await;
+    let client = Client::from_config(
+        Config::new("synthetic")
+            .unwrap()
+            .with_base_url(&server.uri())
+            .unwrap(),
+    )
+    .unwrap();
+    Mock::given(method("DELETE"))
+        .and(path("/account/key"))
+        .and(body_json(json!({"confirm":"example","forget":true})))
+        .respond_with(ResponseTemplate::new(403))
+        .expect(1)
+        .mount(&server)
+        .await;
+    assert!(matches!(
+        client.forget_customer_key("  ").await,
+        Err(Error::Request)
+    ));
+    assert!(
+        matches!(client.forget_customer_key("example").await,Err(Error::Api{status,..}) if status.as_u16()==403)
+    );
+}
 
 // Synthetic pyrage X25519 wrap and AESGCM value, opened with
 // boat_sdk.customer_key._open_tree from Python boat-sdk 1.17.0.
