@@ -20,6 +20,11 @@ pub struct Client {
 }
 
 impl Client {
+    pub(crate) fn first_party_api(&self) -> Self {
+        let mut client = self.clone();
+        client.base.set_path("/api/boat");
+        client
+    }
     /// Connect to the hosted API using a Boat API key.
     pub fn new(api_key: &str) -> Result<Self, Error> {
         Self::from_config(Config::new(api_key)?)
