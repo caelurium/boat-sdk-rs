@@ -29,7 +29,7 @@ impl Client {
         &self,
         body: &SecretsUpdateRequest,
     ) -> Result<SecretsResponse, Error> {
-        self.send_api(self.request(Method::POST, &["secrets"])?.json(body))
+        self.send_environment(Method::POST, &["secrets"], body)
             .await
     }
 
@@ -65,11 +65,8 @@ impl Client {
         environment_id: &str,
         body: &UpdateSandboxEnvironmentRequest,
     ) -> Result<SandboxEnvironmentResponse, Error> {
-        self.send_api(
-            self.request(Method::PUT, &["environments", environment_id])?
-                .json(body),
-        )
-        .await
+        self.send_environment(Method::PUT, &["environments", environment_id], body)
+            .await
     }
 
     /// Delete a sandbox environment.

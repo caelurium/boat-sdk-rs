@@ -3,6 +3,7 @@ mod account;
 mod content;
 mod ledger;
 mod owner;
+pub(crate) mod provision;
 mod recovery;
 mod registration;
 mod relay;

@@ -75,7 +75,8 @@ impl Client {
         id: &str,
         body: &ResumeRequest,
     ) -> Result<SandboxActionResponse, Error> {
-        self.post_json(&["sandboxes", id, "resume"], body).await
+        self.provision(&["sandboxes", id, "resume"], body, None)
+            .await
     }
 
     /// Fork into a new sandbox. The response ID identifies the fork, not its source.
@@ -95,6 +96,16 @@ impl Client {
         body: &B,
         key: Option<&str>,
     ) -> Result<T, Error> {
+        if let Some(identity) = &self.customer {
+            return self
+                .provision_sealed(
+                    identity,
+                    path,
+                    serde_json::to_value(body).map_err(|_| Error::Request)?,
+                    key,
+                )
+                .await;
+        }
         let mut request = self.request(Method::POST, path)?.json(body);
         if let Some(key) = key {
             request = request.header("Idempotency-Key", key);

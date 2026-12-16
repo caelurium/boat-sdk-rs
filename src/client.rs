@@ -19,6 +19,7 @@ pub struct Client {
     base: Url,
     pub(crate) headers: reqwest::header::HeaderMap,
     pub(crate) customer: Option<std::sync::Arc<crate::customer_keys::CustomerIdentity>>,
+    pub(crate) sealed_requests: std::sync::Arc<crate::customer_keys::provision::SealedRequests>,
 }
 
 impl Client {
@@ -47,6 +48,7 @@ impl Client {
             base: config.base,
             headers: config.headers,
             customer: config.customer,
+            sealed_requests: Default::default(),
         })
     }
 
@@ -70,6 +72,13 @@ impl Client {
         if self.customer.is_some() {
             crate::customer_keys::transport::guard(&method, path)?;
         }
+        self.wire_request(method, path)
+    }
+    pub(crate) fn wire_request(
+        &self,
+        method: reqwest::Method,
+        path: &[&str],
+    ) -> Result<RequestBuilder, Error> {
         Ok(self
             .http
             .request(method, self.endpoint(path)?)
