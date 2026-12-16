@@ -19,6 +19,14 @@ pub enum Error {
         /// Sandbox IDs whose key delivery has not been confirmed.
         sandbox_ids: Vec<String>,
     },
+    /// The VM acknowledged a sealed prompt but the public API could not
+    /// supply the full typed run. Follow its events; do not resend it.
+    OwnedPromptAccepted {
+        /// Acknowledged prompt ID.
+        prompt_id: String,
+        /// Acknowledged conversation ID.
+        conversation_id: String,
+    },
     /// Invalid endpoint or unserializable request.
     Request,
     /// The connection or response body could not be read.
@@ -44,6 +52,9 @@ impl fmt::Display for Error {
             Self::Configuration => "invalid Boat client configuration",
             Self::KeyMismatch => "Boat customer key does not match the local identity",
             Self::KeyNotReady => "sandbox is waiting for its customer-owned identity",
+            Self::OwnedPromptAccepted { .. } => {
+                "sandbox accepted sealed prompt; full run metadata unavailable"
+            }
             Self::RequiresSealedRoute => "operation requires a sealed customer-key route",
             Self::DeliveryPending { .. } => {
                 "sandbox provisioning accepted; sealed key delivery pending"

@@ -25,6 +25,23 @@ fn verifies_python_attestation_and_opens_python_seal() {
 }
 
 #[test]
+fn opens_typescript_sdk_seal() {
+    use bech32::FromBase32;
+    let (_, identity) = fixture();
+    let secret = identity.with_secret(|s| {
+        let (_, words, _) = bech32::decode(s).unwrap();
+        let bytes = Vec::<u8>::from_base32(&words).unwrap();
+        StaticSecret::from(<[u8; 32]>::try_from(bytes).unwrap())
+    });
+    let wire: Value =
+        serde_json::from_str(include_str!("../../../tests/fixtures/typescript_seal.json")).unwrap();
+    assert_eq!(
+        &*seal::open(&secret, wire["sealed"].as_str().unwrap(), "example-context").unwrap(),
+        b"TypeScript relay value"
+    );
+}
+
+#[test]
 fn authenticates_route_scoped_request_and_nonce_bound_reply() {
     let (f, owner) = fixture();
     let vm = trust::attest(&f["body"], f["root"].as_str().unwrap(), &owner).unwrap();
