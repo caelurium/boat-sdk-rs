@@ -63,6 +63,20 @@ fn fixture() -> Value {
 }
 
 #[test]
+fn verifies_official_python_owner_proof() {
+    let identity: CustomerIdentity = fixture()["identity"].as_str().unwrap().parse().unwrap();
+    let expected: boat_sdk::customer_keys::OwnerBinding =
+        serde_json::from_str(include_str!("fixtures/customer_owner.json")).unwrap();
+    identity.verify_owner_binding(&expected).unwrap();
+    let native = identity.owner_binding().unwrap();
+    assert_eq!(native.sign_pub, expected.sign_pub);
+    assert_eq!(native.sig, expected.sig);
+    assert!(CustomerIdentity::generate()
+        .verify_owner_binding(&expected)
+        .is_err());
+}
+
+#[test]
 fn opens_python_sealed_json_and_round_trips_identity() {
     let fixture = fixture();
     let identity: CustomerIdentity = fixture["identity"].as_str().unwrap().parse().unwrap();
