@@ -1,8 +1,10 @@
 //! Local cryptography for Boat customer-held keys.
 mod account;
+mod recovery;
 mod values;
 
 pub use account::KeyPin;
+pub use recovery::RecoveryTarget;
 
 use age::secrecy::ExposeSecret;
 use std::{fmt, str::FromStr};
