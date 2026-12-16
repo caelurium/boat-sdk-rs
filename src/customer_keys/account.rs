@@ -16,6 +16,26 @@ pub struct KeyPin {
 }
 
 impl Client {
+    /// Verify a persisted full-recipient pin and fingerprint before creating
+    /// an encrypted client. A mismatch requires an explicit `pin_customer_key`
+    /// action; the saved record is never overwritten here.
+    pub async fn with_pinned_customer_key(
+        &self,
+        identity: std::sync::Arc<CustomerIdentity>,
+        saved: &KeyPin,
+    ) -> Result<Self, Error> {
+        if saved.recipient != identity.recipient() {
+            return Err(Error::KeyMismatch);
+        }
+        let current = self.pin_customer_key(&identity).await?;
+        if current.fingerprint != saved.fingerprint {
+            return Err(Error::KeyMismatch);
+        }
+        let mut client = self.clone();
+        client.customer = Some(identity);
+        client.sealed_requests = Default::default();
+        Ok(client)
+    }
     /// Verify the registered key against an identity before explicitly trusting
     /// it. Save the returned pin atomically in the caller's per-account storage.
     /// Use an organization-scoped client only for an explicit `--org`.
@@ -54,7 +74,10 @@ impl Client {
         let req = self
             .request(Method::DELETE, &["account", "key"])?
             .json(&serde_json::json!({"forget":true,"confirm":confirmed_name}));
-        Self::send_response(req).await?;
+        let response: serde_json::Value = Self::send(req).await?;
+        if response["enabled"] != false {
+            return Err(Error::Decode);
+        }
         Ok(())
     }
 }

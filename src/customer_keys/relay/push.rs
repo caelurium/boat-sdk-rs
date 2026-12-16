@@ -39,6 +39,38 @@ pub struct CustomerEnvironment {
 }
 
 impl Client {
+    /// Resolve all running targets for a named environment, following every
+    /// page. Use explicit sandbox IDs instead when supplied by the user.
+    pub async fn customer_environment_targets(&self, name: &str) -> Result<Vec<String>, Error> {
+        let mut targets = std::collections::BTreeSet::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut query = crate::sandbox::SandboxListQuery {
+            state: Some("ready,idle,running".into()),
+            limit: Some(200),
+            ..Default::default()
+        };
+        loop {
+            let page = self.list_sandboxes(&query).await?;
+            targets.extend(
+                page.sandboxes
+                    .into_iter()
+                    .filter(|s| s.environment.as_deref() == Some(name))
+                    .map(|s| s.id),
+            );
+            let Some(more) = page.page_info.filter(|p| p.has_more) else {
+                break;
+            };
+            let cursor = more
+                .next_cursor
+                .filter(|s| !s.is_empty())
+                .ok_or(Error::Decode)?;
+            if !seen.insert(cursor.clone()) {
+                return Err(Error::Decode);
+            }
+            query.cursor = Some(cursor);
+        }
+        Ok(targets.into_iter().collect())
+    }
     /// Load the latest named account environment for sealed delivery. Opens
     /// its wraps locally, including the JSON-encoded list of secret files.
     pub async fn load_customer_environment(

@@ -12,6 +12,11 @@ pub struct Config {
 }
 
 impl Config {
+    /// Authenticate with a first-party Boat login session bearer token.
+    /// This does not obtain a browser session or elevate an OAuth grant.
+    pub fn from_session_token(token: &str) -> Result<Self, Error> {
+        Self::bearer(token)
+    }
     /// Configure the hosted Boat API with a bearer key.
     pub fn new(api_key: &str) -> Result<Self, Error> {
         Self::bearer(api_key)

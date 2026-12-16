@@ -116,6 +116,36 @@ fn verifies_official_python_owner_proof() {
         .is_err());
 }
 
+#[tokio::test]
+async fn persisted_fingerprint_mismatch_refuses_to_build_encrypted_client() {
+    use boat_sdk::customer_keys::KeyPin;
+    let server = MockServer::start().await;
+    let identity = std::sync::Arc::new(CustomerIdentity::generate());
+    let saved = KeyPin {
+        recipient: identity.recipient(),
+        fingerprint: "old".into(),
+    };
+    let client = Client::from_config(
+        Config::new("synthetic")
+            .unwrap()
+            .with_base_url(&server.uri())
+            .unwrap(),
+    )
+    .unwrap();
+    Mock::given(method("GET"))
+        .and(path("/account/key"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(
+            json!({"enabled":true,"key":{"publicKey":saved.recipient,"fingerprint":"different"}}),
+        ))
+        .expect(1)
+        .mount(&server)
+        .await;
+    assert!(matches!(
+        client.with_pinned_customer_key(identity, &saved).await,
+        Err(Error::KeyMismatch)
+    ));
+}
+
 #[test]
 fn opens_python_sealed_json_and_round_trips_identity() {
     let fixture = fixture();
