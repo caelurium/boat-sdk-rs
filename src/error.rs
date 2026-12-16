@@ -7,6 +7,8 @@ use std::fmt;
 pub enum Error {
     /// Invalid client configuration.
     Configuration,
+    /// The registered customer key is missing or differs from the local identity.
+    KeyMismatch,
     /// Invalid endpoint or unserializable request.
     Request,
     /// The connection or response body could not be read.
@@ -30,6 +32,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Configuration => "invalid Boat client configuration",
+            Self::KeyMismatch => "Boat customer key does not match the local identity",
             Self::Request => "invalid Boat API request",
             Self::Transport => "Boat API transport failed",
             Self::Api { status, .. } => return write!(f, "Boat API returned HTTP {status}"),
