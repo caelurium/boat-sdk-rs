@@ -1,13 +1,17 @@
 //! Local cryptography for Boat customer-held keys.
 mod account;
+mod content;
 mod owner;
 mod recovery;
+mod registration;
 mod relay;
 mod values;
 
 pub use account::KeyPin;
 pub use owner::OwnerBinding;
 pub use recovery::RecoveryTarget;
+pub use registration::KeyActivation;
+pub use registration::SavedSetupScript;
 pub use relay::CustomerAiCredentials;
 pub use relay::CustomerEnvironment;
 pub use relay::CustomerSecretFile;
