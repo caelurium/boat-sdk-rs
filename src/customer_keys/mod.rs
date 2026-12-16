@@ -1,9 +1,11 @@
 //! Local cryptography for Boat customer-held keys.
 mod account;
+mod owner;
 mod recovery;
 mod values;
 
 pub use account::KeyPin;
+pub use owner::OwnerBinding;
 pub use recovery::RecoveryTarget;
 
 use age::secrecy::ExposeSecret;
