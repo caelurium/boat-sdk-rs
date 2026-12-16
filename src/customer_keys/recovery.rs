@@ -30,7 +30,7 @@ struct Registered {
     public_key: String,
 }
 #[derive(Deserialize)]
-struct Page {
+pub(super) struct Page {
     wraps: Vec<Wrap>,
 }
 #[derive(Deserialize)]
@@ -64,9 +64,8 @@ fn serialize_secret<S: serde::Serializer>(
 }
 
 impl Client {
-    /// Recover data still held by an old identity. Pass a client configured
-    /// with the first-party API root (`https://boat.dev/api/boat`), as the
-    /// `held-wraps` and `release` routes are not specified under `/api/v1`.
+    /// Recover data still held by an old identity, using the first-party
+    /// key routes on the same origin as this client.
     /// The server tracks completed batches; rerun after interruption. Returns
     /// the number moved in this invocation. Never replays a failed write.
     pub async fn recover_customer_key(
@@ -75,10 +74,11 @@ impl Client {
         target: RecoveryTarget<'_>,
     ) -> Result<usize, Error> {
         let mut moved = 0;
+        let api = self.first_party_api();
         let mut previous = HashSet::new();
         let recipient = old.recipient();
         loop {
-            let status: Status = self.get_json(&["account", "key"], &()).await?;
+            let status: Status = api.get_json(&["account", "key"], &()).await?;
             match (&target, status.enabled, status.key) {
                 (RecoveryTarget::BoatManaged, false, None) => {}
                 (RecoveryTarget::Current(identity), true, Some(k))
@@ -92,63 +92,84 @@ impl Client {
                     Err(Error::KeyMismatch)
                 };
             };
-            let page: Page = self
+            let page: Page = api
                 .get_json(
                     &["account", "key", "held-wraps"],
                     &[("keyId", source.id.as_str()), ("limit", "200")],
                 )
                 .await?;
-            if page.wraps.is_empty() {
+            let count = api
+                .move_wraps(page, old, &target, Some(&source.id), &mut previous)
+                .await?;
+            if count == 0 {
                 return Ok(moved);
             }
-            if page.wraps.len() > 200 {
+            moved += count;
+        }
+    }
+
+    pub(super) async fn move_wraps(
+        &self,
+        page: Page,
+        old: &CustomerIdentity,
+        target: &RecoveryTarget<'_>,
+        source: Option<&str>,
+        previous: &mut HashSet<String>,
+    ) -> Result<usize, Error> {
+        if page.wraps.is_empty() {
+            return Ok(0);
+        }
+        if page.wraps.len() > 200 {
+            return Err(Error::Decode);
+        }
+        let mut ids = HashSet::new();
+        let mut items = Vec::with_capacity(page.wraps.len());
+        for wrap in page.wraps {
+            if source.is_some_and(|id| wrap.key_id != id)
+                || previous.contains(&wrap.id)
+                || !ids.insert(wrap.id.clone())
+            {
                 return Err(Error::Decode);
             }
-            let mut ids = HashSet::new();
-            let mut items = Vec::with_capacity(page.wraps.len());
-            for wrap in page.wraps {
-                if wrap.key_id != source.id
-                    || previous.contains(&wrap.id)
-                    || !ids.insert(wrap.id.clone())
-                {
-                    return Err(Error::Decode);
-                }
-                let key = old.unwrap(&wrap.wrapped).map_err(|_| Error::KeyMismatch)?;
-                items.push(match &target {
-                    RecoveryTarget::Current(identity) => {
-                        let ciphertext = age::encrypt(&identity.0.to_public(), &key[..])
-                            .map_err(|_| Error::KeyMismatch)?;
-                        let check = hmac::sign(
-                            &hmac::Key::new(hmac::HMAC_SHA256, &key[..]),
-                            format!("boat-key-check:{}", wrap.id).as_bytes(),
-                        );
-                        Item::Rewrap {
-                            id: wrap.id,
-                            wrapped: STANDARD.encode(ciphertext),
-                            key_check: check.as_ref()[..16]
-                                .iter()
-                                .map(|b| format!("{b:02x}"))
-                                .collect(),
-                        }
+            let key = old.unwrap(&wrap.wrapped).map_err(|_| Error::KeyMismatch)?;
+            items.push(match target {
+                RecoveryTarget::Current(identity) => {
+                    let ciphertext = age::encrypt(&identity.0.to_public(), &key[..])
+                        .map_err(|_| Error::KeyMismatch)?;
+                    let wrapped = STANDARD.encode(ciphertext);
+                    if *identity.unwrap(&wrapped).map_err(|_| Error::KeyMismatch)? != *key {
+                        return Err(Error::KeyMismatch);
                     }
-                    RecoveryTarget::BoatManaged => Item::Release {
+                    let check = hmac::sign(
+                        &hmac::Key::new(hmac::HMAC_SHA256, &key[..]),
+                        format!("boat-key-check:{}", wrap.id).as_bytes(),
+                    );
+                    Item::Rewrap {
                         id: wrap.id,
-                        data_key: Zeroizing::new(STANDARD.encode(&key[..])),
-                    },
-                });
-            }
-            #[derive(Serialize)]
-            struct Batch {
-                items: Vec<Item>,
-            }
-            let path: &[&str] = match target {
-                RecoveryTarget::Current(_) => &["account", "key", "rotation", "wraps"],
-                RecoveryTarget::BoatManaged => &["account", "key", "release"],
-            };
-            let size = items.len();
-            Self::send_response(self.request(Method::POST, path)?.json(&Batch { items })).await?;
-            moved += size;
-            previous.extend(ids);
+                        wrapped,
+                        key_check: check.as_ref()[..16]
+                            .iter()
+                            .map(|b| format!("{b:02x}"))
+                            .collect(),
+                    }
+                }
+                RecoveryTarget::BoatManaged => Item::Release {
+                    id: wrap.id,
+                    data_key: Zeroizing::new(STANDARD.encode(&key[..])),
+                },
+            });
         }
+        #[derive(Serialize)]
+        struct Batch {
+            items: Vec<Item>,
+        }
+        let path: &[&str] = match target {
+            RecoveryTarget::Current(_) => &["account", "key", "rotation", "wraps"],
+            RecoveryTarget::BoatManaged => &["account", "key", "release"],
+        };
+        let size = items.len();
+        Self::send_response(self.request(Method::POST, path)?.json(&Batch { items })).await?;
+        previous.extend(ids);
+        Ok(size)
     }
 }
