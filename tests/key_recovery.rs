@@ -11,6 +11,67 @@ use wiremock::{
 };
 
 #[tokio::test]
+async fn rotation_resumes_after_activation_without_starting_another_rotation() {
+    let server = MockServer::start().await;
+    let client = Client::from_config(
+        Config::new("synthetic")
+            .unwrap()
+            .with_base_url(&server.uri())
+            .unwrap(),
+    )
+    .unwrap();
+    let f: Value = serde_json::from_str(include_str!("fixtures/customer_key.json")).unwrap();
+    let old: CustomerIdentity = f["identity"].as_str().unwrap().parse().unwrap();
+    let new = CustomerIdentity::generate();
+    let mut wrap = f["response"]["customerKeyWraps"][0].clone();
+    wrap["keyId"] = json!("old");
+    let reads = AtomicUsize::new(0);
+    Mock::given(method("GET"))
+        .and(path("/api/boat/account/key/rotation/wraps"))
+        .respond_with(move |_: &Request| {
+            ResponseTemplate::new(200).set_body_json(
+                json!({"wraps":if reads.fetch_add(1,Ordering::SeqCst)<2{vec![&wrap]}else{vec![]}}),
+            )
+        })
+        .mount(&server)
+        .await;
+    let writes = AtomicUsize::new(0);
+    Mock::given(method("POST"))
+        .and(path("/api/boat/account/key/rotation/wraps"))
+        .respond_with(move |_: &Request| {
+            ResponseTemplate::new(if writes.fetch_add(1, Ordering::SeqCst) == 0 {
+                503
+            } else {
+                200
+            })
+        })
+        .expect(2)
+        .mount(&server)
+        .await;
+    for (route, response) in [
+        (
+            "account/key",
+            json!({"enabled":true,"key":{"publicKey":new.recipient()}}),
+        ),
+        ("account/key/sandbox-owners", json!({"sandboxes":[]})),
+        ("account/key/owned-ledger", json!({"entries":[]})),
+    ] {
+        Mock::given(method("GET"))
+            .and(path(format!("/api/boat/{route}")))
+            .respond_with(ResponseTemplate::new(200).set_body_json(response))
+            .mount(&server)
+            .await;
+    }
+    assert!(client.rotate_customer_key(&old, &new).await.is_err());
+    assert_eq!(client.rotate_customer_key(&old, &new).await.unwrap(), 1);
+    assert!(!server.received_requests().await.unwrap().iter().any(|r| r
+        .url
+        .path()
+        .ends_with("/challenge")
+        || r.url.path().ends_with("/rotation")));
+}
+
+#[tokio::test]
 async fn interrupted_recovery_rewraps_to_current_identity_without_granting_the_key() {
     let server = MockServer::start().await;
     let client = Client::from_config(
@@ -25,7 +86,7 @@ async fn interrupted_recovery_rewraps_to_current_identity_without_granting_the_k
     let current = CustomerIdentity::generate();
     let status = json!({"enabled":true,"key":{"id":"new","publicKey":current.recipient()},"oldKeys":[{"id":"old","publicKey":old.recipient()}]});
     Mock::given(method("GET"))
-        .and(path("/account/key"))
+        .and(path("/api/boat/account/key"))
         .respond_with(ResponseTemplate::new(200).set_body_json(status))
         .mount(&server)
         .await;
@@ -33,7 +94,7 @@ async fn interrupted_recovery_rewraps_to_current_identity_without_granting_the_k
     wrap["keyId"] = json!("old");
     let reads = AtomicUsize::new(0);
     Mock::given(method("GET"))
-        .and(path("/account/key/held-wraps"))
+        .and(path("/api/boat/account/key/held-wraps"))
         .and(query_param("keyId", "old"))
         .respond_with(move |_: &Request| {
             let wraps = if reads.fetch_add(1, Ordering::SeqCst) < 2 {
@@ -47,7 +108,7 @@ async fn interrupted_recovery_rewraps_to_current_identity_without_granting_the_k
         .await;
     let writes = AtomicUsize::new(0);
     Mock::given(method("POST"))
-        .and(path("/account/key/rotation/wraps"))
+        .and(path("/api/boat/account/key/rotation/wraps"))
         .respond_with(move |_: &Request| {
             ResponseTemplate::new(if writes.fetch_add(1, Ordering::SeqCst) == 0 {
                 503
