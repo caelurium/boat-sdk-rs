@@ -5,7 +5,8 @@ use reqwest::Method;
 impl Client {
     /// List GitHub repositories available to Boat.
     pub async fn repos(&self, query: &ReposQuery) -> Result<ReposResponse, Error> {
-        Self::send(self.request(Method::GET, &["repos"])?.query(query)).await
+        self.send_api(self.request(Method::GET, &["repos"])?.query(query))
+            .await
     }
 
     /// Select repository for sandboxes.
@@ -13,12 +14,14 @@ impl Client {
         &self,
         body: &RepoSelectionRequest,
     ) -> Result<RepoSelectionResponse, Error> {
-        Self::send(self.request(Method::POST, &["repos"])?.json(body)).await
+        self.send_api(self.request(Method::POST, &["repos"])?.json(body))
+            .await
     }
 
     /// Get Boat secrets setup. Returns sensitive environment contents to authorized callers.
     pub async fn secrets(&self) -> Result<SecretsResponse, Error> {
-        Self::send(self.request(Method::GET, &["secrets"])?).await
+        self.send_api(self.request(Method::GET, &["secrets"])?)
+            .await
     }
 
     /// Update Boat secrets setup. Full replacement: omitted values clear the previous contents.
@@ -26,7 +29,8 @@ impl Client {
         &self,
         body: &SecretsUpdateRequest,
     ) -> Result<SecretsResponse, Error> {
-        Self::send(self.request(Method::POST, &["secrets"])?.json(body)).await
+        self.send_api(self.request(Method::POST, &["secrets"])?.json(body))
+            .await
     }
 
     /// List Sandbox environments.
@@ -34,7 +38,7 @@ impl Client {
         &self,
         org: Option<&str>,
     ) -> Result<SandboxEnvironmentListResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::GET, &["environments"])?
                 .query(&[("org", org)]),
         )
@@ -47,7 +51,7 @@ impl Client {
         org: Option<&str>,
         body: &CreateSandboxEnvironmentRequest,
     ) -> Result<SandboxEnvironmentListResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::POST, &["environments"])?
                 .query(&[("org", org)])
                 .json(body),
@@ -61,7 +65,7 @@ impl Client {
         environment_id: &str,
         body: &UpdateSandboxEnvironmentRequest,
     ) -> Result<SandboxEnvironmentResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::PUT, &["environments", environment_id])?
                 .json(body),
         )
@@ -73,7 +77,8 @@ impl Client {
         &self,
         environment_id: &str,
     ) -> Result<SandboxEnvironmentResponse, Error> {
-        Self::send(self.request(Method::DELETE, &["environments", environment_id])?).await
+        self.send_api(self.request(Method::DELETE, &["environments", environment_id])?)
+            .await
     }
 
     /// Upgrade sandboxes to an environment's latest version.
@@ -83,7 +88,7 @@ impl Client {
         org: Option<&str>,
         body: &UpgradeSandboxEnvironmentRequest,
     ) -> Result<UpgradeSandboxEnvironmentResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::POST, &["environments", environment_id, "upgrade"])?
                 .query(&[("org", org)])
                 .json(body),
@@ -98,7 +103,7 @@ impl Client {
         key: &str,
         body: &SetEnvironmentVarRequest,
     ) -> Result<EnvironmentItemChangeResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::PUT, &["environments", environment_id, "vars", key])?
                 .json(body),
         )
@@ -111,7 +116,7 @@ impl Client {
         environment_id: &str,
         key: &str,
     ) -> Result<EnvironmentItemChangeResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::DELETE,
             &["environments", environment_id, "vars", key],
         )?)
@@ -124,7 +129,7 @@ impl Client {
         environment_id: &str,
         body: &SetEnvironmentSecretFileRequest,
     ) -> Result<EnvironmentItemChangeResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(
                 Method::PUT,
                 &["environments", environment_id, "secret-files"],
@@ -140,7 +145,7 @@ impl Client {
         environment_id: &str,
         path: &str,
     ) -> Result<EnvironmentItemChangeResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(
                 Method::DELETE,
                 &["environments", environment_id, "secret-files"],
@@ -157,7 +162,7 @@ impl Client {
         org: Option<&str>,
         body: &AddEnvironmentRepoRequest,
     ) -> Result<EnvironmentItemChangeResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::POST, &["environments", environment_id, "repos"])?
                 .query(&[("org", org)])
                 .json(body),
@@ -172,7 +177,7 @@ impl Client {
         repository_id: &str,
         org: Option<&str>,
     ) -> Result<EnvironmentItemChangeResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(
                 Method::DELETE,
                 &["environments", environment_id, "repos", repository_id],

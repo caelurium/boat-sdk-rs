@@ -36,7 +36,7 @@ impl Client {
                     .map(|label| ("label", label))
                     .collect::<Vec<_>>(),
             );
-        Self::send(request).await
+        self.send_api(request).await
     }
 
     /// Get the current sandbox state and metadata.
@@ -50,7 +50,8 @@ impl Client {
         id: &str,
         body: &UpdateSandboxRequest,
     ) -> Result<SandboxInfoResponse, Error> {
-        Self::send(self.request(Method::PATCH, &["sandboxes", id])?.json(body)).await
+        self.send_api(self.request(Method::PATCH, &["sandboxes", id])?.json(body))
+            .await
     }
 
     /// Request a stop; the returned operation may still be in progress.
@@ -98,13 +99,13 @@ impl Client {
         if let Some(key) = key {
             request = request.header("Idempotency-Key", key);
         }
-        Self::send(request).await
+        self.send_api(request).await
     }
 
     /// Permanently delete this sandbox and its snapshots. Sends the target ID
     /// as Boat's required confirmation header. Deletion completes asynchronously.
     pub async fn delete_sandbox(&self, id: &str) -> Result<DeletionOperationResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::DELETE, &["sandboxes", id])?
                 .header("X-Ascii-Confirm-Delete", id),
         )

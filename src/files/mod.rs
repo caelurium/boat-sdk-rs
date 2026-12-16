@@ -41,7 +41,7 @@ impl Client {
         id: &str,
         body: &FileWriteRequest,
     ) -> Result<FileWriteResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::PUT, &["sandboxes", id, "files"])?
                 .json(body),
         )
@@ -144,7 +144,7 @@ impl Client {
         path: &str,
         recursive: bool,
     ) -> Result<FileDeleteResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::DELETE, &["sandboxes", id, "files"])?
                 .query(&[
                     ("path", path),

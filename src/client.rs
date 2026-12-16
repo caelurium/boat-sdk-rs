@@ -17,12 +17,15 @@ pub(crate) fn transport() -> reqwest::ClientBuilder {
 pub struct Client {
     http: reqwest::Client,
     base: Url,
+    pub(crate) headers: reqwest::header::HeaderMap,
+    pub(crate) customer: Option<std::sync::Arc<crate::customer_keys::CustomerIdentity>>,
 }
 
 impl Client {
     pub(crate) fn first_party_api(&self) -> Self {
         let mut client = self.clone();
         client.base.set_path("/api/boat");
+        client.customer = None;
         client
     }
     /// Connect to the hosted API using a Boat API key.
@@ -38,13 +41,12 @@ impl Client {
 
     /// Build a client for the configured root and organization.
     pub fn from_config(config: Config) -> Result<Self, Error> {
-        let http = transport()
-            .default_headers(config.headers)
-            .build()
-            .map_err(|_| Error::Configuration)?;
+        let http = transport().build().map_err(|_| Error::Configuration)?;
         Ok(Self {
             http,
             base: config.base,
+            headers: config.headers,
+            customer: config.customer,
         })
     }
 
@@ -65,7 +67,13 @@ impl Client {
         method: reqwest::Method,
         path: &[&str],
     ) -> Result<RequestBuilder, Error> {
-        Ok(self.http.request(method, self.endpoint(path)?))
+        if self.customer.is_some() {
+            crate::customer_keys::transport::guard(&method, path)?;
+        }
+        Ok(self
+            .http
+            .request(method, self.endpoint(path)?)
+            .headers(self.headers.clone()))
     }
 
     pub(crate) fn origin_request(
@@ -81,7 +89,7 @@ impl Client {
             .map_err(|_| Error::Request)?
             .clear()
             .extend(path);
-        Ok(self.http.request(method, url))
+        Ok(self.http.request(method, url).headers(self.headers.clone()))
     }
 
     /// GET a JSON endpoint with path segments relative to the API root and
@@ -92,7 +100,8 @@ impl Client {
         path: &[&str],
         query: &Q,
     ) -> Result<T, Error> {
-        Self::send(self.http.get(self.endpoint(path)?).query(query)).await
+        self.send_api(self.request(reqwest::Method::GET, path)?.query(query))
+            .await
     }
 
     /// POST a serializable JSON body and decode the JSON response (up to 16 MiB).
@@ -101,7 +110,8 @@ impl Client {
         path: &[&str],
         body: &B,
     ) -> Result<T, Error> {
-        Self::send(self.http.post(self.endpoint(path)?).json(body)).await
+        self.send_api(self.request(reqwest::Method::POST, path)?.json(body))
+            .await
     }
 
     pub(crate) async fn send<T: DeserializeOwned>(request: RequestBuilder) -> Result<T, Error> {
@@ -128,6 +138,12 @@ impl Client {
                 Error::Transport
             }
         })?;
+        Self::check_status(response, allow_not_modified).await
+    }
+    pub(crate) async fn check_status(
+        response: Response,
+        allow_not_modified: bool,
+    ) -> Result<Response, Error> {
         let status = response.status();
         if allow_not_modified && status == reqwest::StatusCode::NOT_MODIFIED {
             return Ok(response);

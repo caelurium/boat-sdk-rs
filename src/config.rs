@@ -8,6 +8,7 @@ use crate::Error;
 pub struct Config {
     pub(crate) base: Url,
     pub(crate) headers: HeaderMap,
+    pub(crate) customer: Option<std::sync::Arc<crate::customer_keys::CustomerIdentity>>,
 }
 
 impl Config {
@@ -34,7 +35,18 @@ impl Config {
         Ok(Self {
             base: Url::parse("https://boat.dev/api/v1").expect("valid hosted API URL"),
             headers,
+            customer: None,
         })
+    }
+
+    /// Opt into customer-held encryption. This client will refuse protected
+    /// routes it cannot send securely. Clones share the in-memory identity.
+    pub fn with_customer_key(
+        mut self,
+        identity: std::sync::Arc<crate::customer_keys::CustomerIdentity>,
+    ) -> Self {
+        self.customer = Some(identity);
+        self
     }
 
     /// Use a trusted HTTP(S) API root, including its path prefix.

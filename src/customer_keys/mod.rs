@@ -7,6 +7,7 @@ mod recovery;
 mod registration;
 mod relay;
 mod rotation;
+pub(crate) mod transport;
 mod values;
 
 pub use account::KeyPin;

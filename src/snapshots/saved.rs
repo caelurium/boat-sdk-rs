@@ -46,7 +46,8 @@ impl Client {
         &self,
         name: &str,
     ) -> Result<SavedSnapshotDeletedResponse, Error> {
-        Self::send(self.request(Method::DELETE, &["saved-snapshots", name])?).await
+        self.send_api(self.request(Method::DELETE, &["saved-snapshots", name])?)
+            .await
     }
 
     /// List share metadata for a saved snapshot.
@@ -63,7 +64,8 @@ impl Client {
         &self,
         name: &str,
     ) -> Result<NamedSnapshotShareCreatedResponse, Error> {
-        Self::send(self.request(Method::POST, &["saved-snapshots", name, "shares"])?).await
+        self.send_api(self.request(Method::POST, &["saved-snapshots", name, "shares"])?)
+            .await
     }
 
     /// Revoke a saved snapshot share.
@@ -72,7 +74,7 @@ impl Client {
         name: &str,
         share_id: &str,
     ) -> Result<NamedSnapshotShareRevokedResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::DELETE,
             &["saved-snapshots", name, "shares", share_id],
         )?)

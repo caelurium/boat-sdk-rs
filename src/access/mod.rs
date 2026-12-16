@@ -36,7 +36,7 @@ impl Client {
             DesktopMode::Dark => request.query(&[("theme", "dark")]),
             DesktopMode::Vnc => request.query(&[("vnc", "1")]),
         };
-        Self::send(request.json(body)).await
+        self.send_api(request.json(body)).await
     }
 
     /// Expose a sandbox port. Protected URLs contain an access token.
