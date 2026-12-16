@@ -64,7 +64,7 @@ impl RelayRequest {
         let cert_sig = sign(
             &owner.signing_key().map_err(|_| Error::KeyMismatch)?,
             "boat-owner-cert",
-            &cert.to_string(),
+            &super::canonical(cert.clone()),
         )?;
         let nonce = nonce();
         let plain = Zeroizing::new(serde_json::to_vec(payload).map_err(|_| Error::Request)?);
@@ -74,7 +74,9 @@ impl RelayRequest {
             &format!("{}\n{route}\n{nonce}", vm.name),
         )?;
         let reply = StaticSecret::random_from_rng(OsRng);
-        let head=json!({"cert":{"cert":cert,"certSig":cert_sig},"vm":vm.name,"route":route,"issuedAt":issued.as_millis() as u64,"nonce":nonce,"bodySha256":hex(&Sha256::digest(sealed.as_bytes())),"replyPub":B64.encode(XPublic::from(&reply).as_bytes())}).to_string();
+        let head = super::canonical(
+            json!({"cert":{"cert":cert,"certSig":cert_sig},"vm":vm.name,"route":route,"issuedAt":issued.as_millis() as u64,"nonce":nonce,"bodySha256":hex(&Sha256::digest(sealed.as_bytes())),"replyPub":B64.encode(XPublic::from(&reply).as_bytes())}),
+        );
         let auth = format!(
             "v1.{}.{}",
             B64.encode(&head),

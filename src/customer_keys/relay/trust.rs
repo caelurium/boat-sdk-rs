@@ -84,7 +84,7 @@ pub(super) fn attest(
             verify(
                 &key,
                 "boat-owner-rotate",
-                &serde_json::to_string(r).map_err(|_| Error::Decode)?,
+                &crate::customer_keys::canonical(r.clone()),
                 field(link, "sig")?,
             )?;
             owner = &r["to"];

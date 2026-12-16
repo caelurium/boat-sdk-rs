@@ -66,7 +66,9 @@ impl Client {
                     .to_openssh()
                     .map_err(|_| Error::KeyMismatch)
             };
-            let entry=json!({"v":1,"seq":ledger.entries.len(),"prev":previous,"kind":"rotate","to":bare(new)?,"signPub":bare(old)?,"at":super::rotation::now()?}).to_string();
+            let entry = super::canonical(
+                json!({"v":1,"seq":ledger.entries.len(),"prev":previous,"kind":"rotate","to":bare(new)?,"signPub":bare(old)?,"at":super::rotation::now()?}),
+            );
             let sig = super::rotation::signature(old, NS, &entry)?;
             let req = self
                 .request(Method::POST, PATH)?

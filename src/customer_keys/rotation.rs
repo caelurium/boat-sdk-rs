@@ -142,7 +142,11 @@ impl Client {
             let mut nonce = [0; 16];
             OsRng.fill_bytes(&mut nonce);
             let rotation = json!({"v":1,"vm":sandbox["vm"].as_str().ok_or(Error::Decode)?,"from":from,"to":{"kind":to["kind"],"encPub":to["encPub"],"signPub":to["signPub"]},"issuedAt":now()?,"nonce":nonce.iter().map(|b|format!("{b:02x}")).collect::<String>()});
-            let sig = signature(&old, "boat-owner-rotate", &rotation.to_string())?;
+            let sig = signature(
+                &old,
+                "boat-owner-rotate",
+                &super::canonical(rotation.clone()),
+            )?;
             let req = self
                 .request(
                     Method::POST,

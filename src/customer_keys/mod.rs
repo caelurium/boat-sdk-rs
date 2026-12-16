@@ -12,6 +12,7 @@ pub(crate) mod transport;
 mod values;
 
 pub use account::KeyPin;
+pub use age::secrecy::ExposeSecret;
 pub use owner::OwnerBinding;
 pub use recovery::RecoveryTarget;
 pub use registration::KeyActivation;
@@ -20,7 +21,13 @@ pub use relay::CustomerAiCredentials;
 pub use relay::CustomerEnvironment;
 pub use relay::CustomerSecretFile;
 
-use age::secrecy::ExposeSecret;
+fn canonical(mut value: serde_json::Value) -> String {
+    // Dependency features unify: consumers may enable serde_json/preserve_order.
+    // Boat signs recursively sorted JSON regardless of the caller's features.
+    value.sort_all_objects();
+    value.to_string()
+}
+
 use std::{fmt, str::FromStr};
 use zeroize::Zeroizing;
 
