@@ -65,7 +65,7 @@ impl Client {
 
     /// Request permanent deletion of this snapshot and return the operation.
     pub async fn delete_snapshot(&self, id: &str) -> Result<DeletionOperationResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::DELETE, &["snapshots", id])?
                 .header("X-Ascii-Confirm-Delete", id),
         )
@@ -77,7 +77,7 @@ impl Client {
         &self,
         id: &str,
     ) -> Result<DeletionOperationListResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::DELETE, &["sandboxes", id, "snapshots"])?
                 .header("X-Ascii-Confirm-Delete", id),
         )

@@ -32,8 +32,39 @@ impl CustomerIdentity {
             );
         }
         open_tree(&mut response, &keys, 0)?;
+        fill_logs(&mut response)?;
         Ok(response)
     }
+}
+
+fn fill_logs(out: &mut Value) -> Result<(), KeyError> {
+    let Some(offset) = out["offset"].as_u64().filter(|_| out["data"] == "") else {
+        return Ok(());
+    };
+    let Some(chunks) = out["chunks"].as_array() else {
+        return Ok(());
+    };
+    let mut bytes = Zeroizing::new(Vec::new());
+    for chunk in chunks {
+        let text = chunk["data"].as_str().ok_or(KeyError)?;
+        if text.starts_with("bk1.") {
+            return Err(KeyError);
+        }
+        bytes.extend_from_slice(text.as_bytes());
+    }
+    let first = chunks
+        .first()
+        .map(|c| c["offset"].as_u64().ok_or(KeyError))
+        .transpose()?
+        .unwrap_or(0);
+    let start = offset.saturating_sub(first).min(bytes.len() as u64) as usize;
+    let text = String::from_utf8_lossy(&bytes[start..]);
+    out["data"] = Value::String(if out["encoding"] == "base64" {
+        base64::engine::general_purpose::STANDARD.encode(text.as_bytes())
+    } else {
+        text.into_owned()
+    });
+    Ok(())
 }
 
 fn valid_id(id: &str) -> bool {

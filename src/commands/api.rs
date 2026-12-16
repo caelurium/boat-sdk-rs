@@ -56,7 +56,7 @@ impl Client {
                 detached: false,
                 stream: true,
             });
-        Ok(CommandStream::new(Self::send_response(request).await?))
+        Ok(CommandStream::new(self.api_response(request, false).await?))
     }
 
     /// Read the status and output of a detached command.
@@ -79,7 +79,7 @@ impl Client {
         id: &str,
         process_id: u64,
     ) -> Result<CommandStopResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::DELETE,
             &["sandboxes", id, "commands", &process_id.to_string()],
         )?)
@@ -106,7 +106,7 @@ impl Client {
                 ],
             )?
             .query(offsets);
-        Ok(CommandStream::new(Self::send_response(req).await?))
+        Ok(CommandStream::new(self.api_response(req, false).await?))
     }
 
     /// List one page of recorded commands and processes.
@@ -136,11 +136,16 @@ impl Client {
         command_id: &str,
         query: &LogsQuery,
     ) -> Result<CommandLogsResponse, Error> {
-        self.get_json(
-            &["sandboxes", id, "command-history", command_id, "logs"],
-            query,
-        )
-        .await
+        let mut req = self
+            .request(
+                Method::GET,
+                &["sandboxes", id, "command-history", command_id, "logs"],
+            )?
+            .query(query);
+        if self.customer.is_some() {
+            req = req.query(&[("include", "chunks")]);
+        }
+        self.send_api(req).await
     }
 
     /// List live processes, or the last sample if the sandbox is stopped.

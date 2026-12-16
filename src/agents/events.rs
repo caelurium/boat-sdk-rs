@@ -45,7 +45,7 @@ impl Client {
 
     /// Fetch one bounded JSON page of extensible events.
     pub async fn events(&self, id: &str, query: &EventQuery) -> Result<EventsResponse, Error> {
-        Self::send(self.event_request(id, query)?).await
+        self.send_api(self.event_request(id, query)?).await
     }
 
     /// Follow Boat's cursor-based event feed. No request is sent until the
@@ -126,13 +126,16 @@ impl EventStream {
             if let Some(tag) = &self.etag {
                 request = request.header(IF_NONE_MATCH, tag);
             }
-            let response = Client::checked_response(request, self.etag.is_some()).await?;
+            let response = self
+                .client
+                .api_response(request, self.etag.is_some())
+                .await?;
             self.next_poll = Some(Instant::now() + Duration::from_secs(1));
             if response.status() == StatusCode::NOT_MODIFIED {
                 continue;
             }
             let tag = response.headers().get(ETAG).cloned();
-            let page: EventsResponse = Client::decode(response).await?;
+            let page: EventsResponse = self.client.decode_api(response).await?;
             if page.events.is_empty() {
                 // An ETag is valid only for the exact cursor that produced it.
                 self.etag = tag;

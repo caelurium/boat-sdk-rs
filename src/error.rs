@@ -11,6 +11,8 @@ pub enum Error {
     KeyMismatch,
     /// The sandbox has not yet attested an identity owned by the customer.
     KeyNotReady,
+    /// This operation cannot send its protected inputs on the ordinary API route.
+    RequiresSealedRoute,
     /// Invalid endpoint or unserializable request.
     Request,
     /// The connection or response body could not be read.
@@ -36,6 +38,7 @@ impl fmt::Display for Error {
             Self::Configuration => "invalid Boat client configuration",
             Self::KeyMismatch => "Boat customer key does not match the local identity",
             Self::KeyNotReady => "sandbox is waiting for its customer-owned identity",
+            Self::RequiresSealedRoute => "operation requires a sealed customer-key route",
             Self::Request => "invalid Boat API request",
             Self::Transport => "Boat API transport failed",
             Self::Api { status, .. } => return write!(f, "Boat API returned HTTP {status}"),

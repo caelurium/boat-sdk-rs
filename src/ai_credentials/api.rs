@@ -5,7 +5,8 @@ use reqwest::Method;
 impl Client {
     /// List credential profiles. Requires `account.admin`.
     pub async fn list_credential_profiles(&self) -> Result<CredentialProfileListResponse, Error> {
-        Self::send(self.request(Method::GET, &["credential-profiles"])?).await
+        self.send_api(self.request(Method::GET, &["credential-profiles"])?)
+            .await
     }
 
     /// Create a credential profile. Requires `account.admin`.
@@ -13,7 +14,7 @@ impl Client {
         &self,
         body: &CreateCredentialProfileRequest,
     ) -> Result<CredentialProfileResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::POST, &["credential-profiles"])?
                 .json(body),
         )
@@ -26,7 +27,7 @@ impl Client {
         profile: &str,
         body: &UpdateCredentialProfileRequest,
     ) -> Result<CredentialProfileResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::PUT, &["credential-profiles", profile])?
                 .json(body),
         )
@@ -38,7 +39,8 @@ impl Client {
         &self,
         profile: &str,
     ) -> Result<CredentialProfileDeletedResponse, Error> {
-        Self::send(self.request(Method::DELETE, &["credential-profiles", profile])?).await
+        self.send_api(self.request(Method::DELETE, &["credential-profiles", profile])?)
+            .await
     }
 
     /// Set a credential profile API key. Requires `account.admin`.
@@ -48,7 +50,7 @@ impl Client {
         credential: &str,
         body: &SetCredentialKeyRequest,
     ) -> Result<CredentialProfileResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(
                 Method::PUT,
                 &["credential-profiles", profile, "keys", credential],
@@ -64,7 +66,7 @@ impl Client {
         profile: &str,
         credential: &str,
     ) -> Result<CredentialProfileResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::DELETE,
             &["credential-profiles", profile, "keys", credential],
         )?)
@@ -77,7 +79,7 @@ impl Client {
         profile: &str,
         credential: &str,
     ) -> Result<CredentialAccountsResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::GET,
             &["credential-profiles", profile, "accounts", credential],
         )?)
@@ -91,7 +93,7 @@ impl Client {
         credential: &str,
         body: &SetCredentialKeyRequest,
     ) -> Result<CredentialAccountsResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(
                 Method::POST,
                 &["credential-profiles", profile, "accounts", credential],
@@ -108,7 +110,7 @@ impl Client {
         credential: &str,
         account: &str,
     ) -> Result<CredentialAccountsResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::PUT,
             &[
                 "credential-profiles",
@@ -129,7 +131,7 @@ impl Client {
         credential: &str,
         account: &str,
     ) -> Result<CredentialAccountsResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::DELETE,
             &[
                 "credential-profiles",
@@ -149,7 +151,7 @@ impl Client {
         name: &str,
         body: &SetCustomApiRequest,
     ) -> Result<CredentialProfileResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(
                 Method::PUT,
                 &["credential-profiles", profile, "custom-apis", name],
@@ -165,7 +167,7 @@ impl Client {
         profile: &str,
         name: &str,
     ) -> Result<CredentialProfileResponse, Error> {
-        Self::send(self.request(
+        self.send_api(self.request(
             Method::DELETE,
             &["credential-profiles", profile, "custom-apis", name],
         )?)
@@ -174,7 +176,7 @@ impl Client {
 
     /// Get AI credentials proxy. Requires `account.admin`.
     pub async fn get_ai_proxy(&self, org: Option<&str>) -> Result<AiProxySettings, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::GET, &["ai-proxy"])?
                 .query(&[("org", org)]),
         )
@@ -187,7 +189,7 @@ impl Client {
         org: Option<&str>,
         body: &UpdateAiProxyRequest,
     ) -> Result<AiProxySettings, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::PUT, &["ai-proxy"])?
                 .query(&[("org", org)])
                 .json(body),
@@ -200,7 +202,8 @@ impl Client {
         &self,
         query: &GetAiUsageQuery,
     ) -> Result<AccountAiUsageResponse, Error> {
-        Self::send(self.request(Method::GET, &["ai-usage"])?.query(query)).await
+        self.send_api(self.request(Method::GET, &["ai-usage"])?.query(query))
+            .await
     }
 
     /// Get sandbox AI usage. Requires `sandbox.read`.
@@ -209,7 +212,7 @@ impl Client {
         sandbox_id: &str,
         days: Option<u32>,
     ) -> Result<SandboxAiUsageResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::GET, &["sandboxes", sandbox_id, "ai-usage"])?
                 .query(&[("days", days)]),
         )
@@ -222,7 +225,7 @@ impl Client {
         sandbox_id: &str,
         body: &SetSandboxAiAccessRequest,
     ) -> Result<SandboxAiAccessResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::PUT, &["sandboxes", sandbox_id, "ai-access"])?
                 .json(body),
         )

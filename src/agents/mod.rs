@@ -118,7 +118,7 @@ impl Client {
         id: &str,
         conversation: Option<&str>,
     ) -> Result<SandboxActionResponse, Error> {
-        Self::send(
+        self.send_api(
             self.request(Method::POST, &["sandboxes", id, "interrupt"])?
                 .query(&[("conversation", conversation)]),
         )

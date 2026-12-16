@@ -40,6 +40,6 @@ impl Client {
         if let Some(range) = range {
             request = request.header(header::RANGE, range);
         }
-        Ok(SnapshotFile(Self::send_response(request).await?))
+        Ok(SnapshotFile(self.api_response(request, false).await?))
     }
 }

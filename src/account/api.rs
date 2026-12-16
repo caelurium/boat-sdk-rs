@@ -5,12 +5,12 @@ use reqwest::Method;
 impl Client {
     /// Get current Boat user.
     pub async fn me(&self) -> Result<MeResponse, Error> {
-        Self::send(self.request(Method::GET, &["me"])?).await
+        self.send_api(self.request(Method::GET, &["me"])?).await
     }
 
     /// List organizations.
     pub async fn list_organizations(&self) -> Result<OrgListResponse, Error> {
-        Self::send(self.request(Method::GET, &["orgs"])?).await
+        self.send_api(self.request(Method::GET, &["orgs"])?).await
     }
 
     /// Update organization settings. Renaming requires the owner; owners or admins may change sandbox
@@ -20,7 +20,8 @@ impl Client {
         org: &str,
         body: &UpdateOrganizationRequest,
     ) -> Result<UpdateOrganizationResponse, Error> {
-        Self::send(self.request(Method::PATCH, &["orgs", org])?.json(body)).await
+        self.send_api(self.request(Method::PATCH, &["orgs", org])?.json(body))
+            .await
     }
 
     /// Set the active organization. Changes the default wallet across clients; send `org: null` to
@@ -29,6 +30,7 @@ impl Client {
         &self,
         body: &ActiveOrgUpdateRequest,
     ) -> Result<ActiveOrgResponse, Error> {
-        Self::send(self.request(Method::PATCH, &["orgs", "active"])?.json(body)).await
+        self.send_api(self.request(Method::PATCH, &["orgs", "active"])?.json(body))
+            .await
     }
 }
