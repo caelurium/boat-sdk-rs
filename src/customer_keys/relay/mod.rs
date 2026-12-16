@@ -104,6 +104,16 @@ impl RelayRequest {
     }
 }
 impl Client {
+    pub(crate) async fn owner_call(
+        &self,
+        id: &str,
+        route: &str,
+        payload: &impl Serialize,
+    ) -> Result<Value, Error> {
+        let identity = self.customer.as_ref().ok_or(Error::KeyMismatch)?;
+        let vm = self.verified_vm(id, identity).await?;
+        self.relay(id, &vm, identity, route, payload).await
+    }
     async fn verified_vm(&self, id: &str, owner: &CustomerIdentity) -> Result<VerifiedVm, Error> {
         let body: Value = Self::send(self.origin_request(
             Method::GET,

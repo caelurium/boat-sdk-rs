@@ -5,6 +5,7 @@
 mod catalogue;
 mod events;
 pub mod models;
+mod owned;
 
 pub use catalogue::provider_models;
 pub use catalogue::HarnessModels;
@@ -14,6 +15,7 @@ pub use catalogue::ReasoningEffort;
 pub use events::EventOrder;
 pub use events::EventQuery;
 pub use events::EventStream;
+pub use owned::OwnedPrompt;
 
 use models::{ConversationsResponse, PromptResponse, PromptRunResponse, SteerResponse};
 use reqwest::Method;
@@ -69,6 +71,33 @@ impl Client {
     pub async fn prompt(&self, id: &str, body: &PromptRequest) -> Result<PromptResponse, Error> {
         if body.new_conversation == Some(true) && body.conversation_id.is_some() {
             return Err(Error::Request);
+        }
+        if self.customer.is_some() {
+            let receipt = self.prompt_owned(id, body).await?;
+            if let Some(provider) = &body.provider {
+                if let Ok(response) = self.prompt_status(id, &receipt.prompt_id).await {
+                    let run = response.prompt_run;
+                    if run.sandbox_id == id && run.prompt_id == receipt.prompt_id {
+                        return Ok(PromptResponse {
+                            ok: true,
+                            kind: "prompt.queued".into(),
+                            id: id.into(),
+                            prompt_id: receipt.prompt_id,
+                            conversation_id: Some(receipt.conversation_id),
+                            status: run.status.clone(),
+                            provider: provider.clone(),
+                            model: run.model.clone(),
+                            reasoning_effort: run.reasoning_effort.clone(),
+                            fast: run.fast,
+                            prompt_run: run,
+                        });
+                    }
+                }
+            }
+            return Err(Error::OwnedPromptAccepted {
+                prompt_id: receipt.prompt_id,
+                conversation_id: receipt.conversation_id,
+            });
         }
         self.post_json(&["sandboxes", id, "prompt"], body).await
     }
