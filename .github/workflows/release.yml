@@ -11,9 +11,21 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
 
-  release:
-    name: Prepare or publish release
+  version:
+    name: Conflux release PR
     needs: checks
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ch55secake/conflux/.github/workflows/propose.yml@b78e35e27eca1f937d1faac5d29946ae53476430
+    with:
+      cargo: true
+    secrets:
+      token: ${{ secrets.CONFLUX_TOKEN || secrets.RELEASE_PLEASE_TOKEN }}
+
+  release:
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -23,45 +35,24 @@ jobs:
           fetch-depth: 0
       - name: Annotate the tested version bump
         env:
-          BEFORE: ${{ github.event.before }}
+          TAG: ${{ needs.version.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          version() { python3 -c 'import sys, tomllib; print(tomllib.load(sys.stdin.buffer)["package"]["version"])'; }
-          previous=$(git show "${BEFORE}:Cargo.toml" | version)
-          current=$(version < Cargo.toml)
-          if [[ "$current" == "$previous" ]]; then
-            echo "Version unchanged ($current); skipping release."
-            exit 0
-          fi
-
-          tag="v$current"
-          if git show-ref --verify --quiet "refs/tags/$tag"; then
-            if [[ "$(git rev-list -n 1 "refs/tags/$tag")" != "$GITHUB_SHA" ]]; then
-              echo "::error::Tag $tag already points to another commit."
-              exit 1
-            fi
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git cat-file -t "refs/tags/$TAG")" = tag
+            test "$(git rev-list -1 "refs/tags/$TAG")" = "$GITHUB_SHA"
           else
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
             git -c user.name='github-actions[bot]' \
                 -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-                tag -a "$tag" "$GITHUB_SHA" -m "Boat Rust SDK $tag"
-            git push origin "refs/tags/$tag"
+                tag -a "$TAG" "$GITHUB_SHA" -m "Boat Rust SDK $TAG"
+            git push origin "refs/tags/$TAG"
           fi
-
-      - name: Update release PR or prepare a draft
-        id: please
-        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
-        with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
       - name: Publish the source release through Conflux
-        if: steps.please.outputs.release_created == 'true'
-        uses: ch55secake/conflux@186b840c2b20c55af2e2f1f89441bd5905d24cf5
+        uses: ch55secake/conflux@b78e35e27eca1f937d1faac5d29946ae53476430
         with:
-          tag: ${{ steps.please.outputs.tag_name }}
-          commit: ${{ steps.please.outputs.sha }}
+          tag: ${{ needs.version.outputs.tag }}
+          changelog: 'true'
           source-only: 'true'
           publish: 'true'
-          create-tag: 'true'
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
